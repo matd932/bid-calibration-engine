@@ -1,0 +1,26 @@
+{
+  "seed": 0,
+  "n_products": 60,
+  "kw_min": 5,
+  "kw_max": 12,
+  "history_days": 730,
+  "horizon_days": 28,
+  "theta": 0.85,
+  "epsilon": 3.0,
+  "base_logit": -2.2,
+  "price_coef": -0.6,
+  "rating_coef": 0.5,
+  "category_effects": [
+    0.3,
+    0.0,
+    -0.3
+  ],
+  "product_noise_sd": 0.25,
+  "keyword_noise_sd": 0.35,
+  "clicks_median_per_day": 0.5,
+  "clicks_sigma": 1.1,
+  "explore_sd": 0.35,
+  "cpc_noise_sd": 0.1,
+  "min_bid": 0.05,
+  "max_bid": 10.0
+}
