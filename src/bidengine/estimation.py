@@ -44,12 +44,22 @@ def seasonal_index(history: pd.DataFrame, keywords: pd.DataFrame, n_products: in
     return np.clip(idx, 0.2, 5.0)
 
 
+def reference_bid(history: pd.DataFrame) -> pd.Series:
+    """Geometric mean bid of each keyword: the bid its conversion rate refers to."""
+    return np.exp(np.log(history["bid"]).groupby(history["keyword_id"]).mean())
+
+
 def keyword_counts(history: pd.DataFrame, keywords: pd.DataFrame,
-                   season: np.ndarray) -> pd.DataFrame:
-    """Per keyword: clicks, orders and season-adjusted orders (orders / index)."""
+                   season: np.ndarray, gamma: float = 0.0) -> pd.DataFrame:
+    """Per keyword: clicks, orders and adjusted orders.
+
+    Orders are divided by the season index and by (bid / reference bid) ** gamma,
+    so the adjusted rate is season-free and refers to the keyword's reference bid.
+    """
     h = history.merge(keywords[["keyword_id", "product_id"]], on="keyword_id")
     s = season[h["product_id"].to_numpy(), month_of_day(h["day"])]
-    h["orders_adj"] = h["orders"] / s
+    ref = h["keyword_id"].map(reference_bid(history)).to_numpy()
+    h["orders_adj"] = h["orders"] / (s * (h["bid"].to_numpy() / ref) ** gamma)
     out = h.groupby("keyword_id").agg(
         product_id=("product_id", "first"),
         clicks=("clicks", "sum"),
@@ -171,27 +181,66 @@ def posterior_params(kw_counts: pd.DataFrame, prior_mean: np.ndarray | None,
 
 
 # --------------------------------------------------------------------------
-# Bid response: theta (CPC to bid) and epsilon (clicks to CPC)
+# Bid response: theta (CPC to bid), epsilon (clicks to CPC), gamma (CVR to bid)
 # --------------------------------------------------------------------------
 @dataclass
 class Response:
     theta: float
     epsilon: float
-    gamma: float   # click elasticity to the bid = theta * epsilon
+    gamma: float = 0.0      # conversion-rate elasticity to the bid
+    gamma_se: float = float("nan")
+
+    @property
+    def click_elasticity(self) -> float:
+        """Click elasticity to the bid = theta * epsilon."""
+        return self.theta * self.epsilon
+
+
+def estimate_gamma(weekly: pd.DataFrame) -> tuple[float, float]:
+    """Conversion-rate elasticity to the bid, with its standard error.
+
+    Given a keyword's total orders, the share that falls in week w is
+    proportional to clicks_w * bid_w ** gamma. The keyword's own conversion rate
+    cancels, so no keyword effect has to be estimated (conditional Poisson).
+    """
+    d = weekly[weekly["clicks"] > 0]
+    kid = d["keyword_id"].to_numpy()
+    n = kid.max() + 1
+    lc, lb = np.log(d["clicks"].to_numpy()), d["log_bid"].to_numpy()
+    o = d["orders"].to_numpy(float)
+    total = np.bincount(kid, o, n)
+
+    def shares(g: float) -> np.ndarray:
+        eta = lc + g * lb
+        top = np.full(n, -np.inf)
+        np.maximum.at(top, kid, eta)
+        e = np.exp(eta - top[kid])
+        return e / np.bincount(kid, e, n)[kid]
+
+    def nll(g: float) -> float:
+        return -float(np.sum(o * np.log(shares(g))))
+
+    g = float(minimize_scalar(nll, bounds=(-2.0, 2.0), method="bounded").x)
+    p = shares(g)
+    mean = np.bincount(kid, p * lb, n)
+    var = np.bincount(kid, p * lb**2, n) - mean**2
+    return g, float(1.0 / np.sqrt(np.sum(total * var)))
 
 
 def estimate_response(history: pd.DataFrame) -> Response:
     """Within-keyword estimates from the weekly bid variation in the history.
 
-    theta: weighted least squares of log(average CPC) on log(bid), keyword
-           effects removed.
-    gamma: Poisson regression of weekly clicks on log(bid) with keyword
-           fixed effects; epsilon = gamma / theta.
+    theta:   weighted least squares of log(average CPC) on log(bid), keyword
+             effects removed.
+    epsilon: Poisson regression of weekly clicks on log(bid) with keyword fixed
+             effects gives the click elasticity to the bid; divided by theta.
+    gamma:   see ``estimate_gamma``.
     """
     h = history.copy()
     h["week"] = h["day"] // 7
     w = h.groupby(["keyword_id", "week"]).agg(
-        bid=("bid", "mean"), clicks=("clicks", "sum"), spend=("spend", "sum")
+        bid=("bid", "mean"), clicks=("clicks", "sum"), spend=("spend", "sum"),
+        orders=("orders", "sum"),
     ).reset_index()
     w["log_bid"] = np.log(w["bid"])
 
@@ -207,7 +256,7 @@ def estimate_response(history: pd.DataFrame) -> Response:
     x, y = pos["log_bid_d"].to_numpy(), pos["log_cpc_d"].to_numpy()
     theta = float(np.sum(wt * x * y) / np.sum(wt * x * x))
 
-    # gamma
+    # epsilon
     import scipy.sparse as sp
 
     kid = w["keyword_id"].to_numpy()
@@ -216,5 +265,7 @@ def estimate_response(history: pd.DataFrame) -> Response:
     X = sp.hstack([sp.csr_matrix(w[["log_bid"]].to_numpy()), fe]).tocsr()
     pr = PoissonRegressor(alpha=1e-8, fit_intercept=False, max_iter=2000, tol=1e-8)
     pr.fit(X, w["clicks"].to_numpy())
-    gamma = float(pr.coef_[0])
-    return Response(theta=theta, epsilon=gamma / theta, gamma=gamma)
+    click_elasticity = float(pr.coef_[0])
+
+    gamma, gamma_se = estimate_gamma(w)
+    return Response(theta=theta, epsilon=click_elasticity / theta, gamma=gamma, gamma_se=gamma_se)

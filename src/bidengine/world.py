@@ -6,14 +6,16 @@ method can be tested against a truth that we know.
 
 Ground truth, per keyword k of product p, on day t:
 
-    cvr_true(t)   = expit(logit_p + keyword_offset_k) * season_cvr_p(t)
+    cvr_true(b,t) = expit(logit_p + keyword_offset_k) * season_cvr_p(t) * (bid / b0_k) ** gamma
     CPC(bid)      = c0_k * (bid / b0_k) ** theta          (pass-through)
     clicks(bid,t) ~ Poisson(k0_k * season_demand_p(t) * (bid / b0_k) ** (epsilon * theta))
-    orders        ~ Binomial(clicks, cvr_true(t))
+    orders        ~ Binomial(clicks, cvr_true(bid,t))
     contribution  = units * price_p * margin_p, units = 1 + Poisson(0.15)
 
-so clicks respond to the paid CPC with elasticity ``epsilon`` and the paid
-CPC responds to the bid with elasticity ``theta``.
+so clicks respond to the paid CPC with elasticity ``epsilon``, the paid CPC
+responds to the bid with elasticity ``theta``, and the conversion rate responds
+to the bid with elasticity ``gamma``. A negative ``gamma`` means that the extra
+clicks bought by a higher bid convert less often. Its value is invented.
 """
 from __future__ import annotations
 
@@ -22,6 +24,8 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 from scipy.special import expit
+
+from .names import keyword_names, portfolio_names, product_names
 
 DAYS_PER_YEAR = 365
 EXTRA_UNIT_RATE = 0.15  # mean extra units per order beyond the first
@@ -42,6 +46,7 @@ class SimConfig:
     horizon_days: int = 28
     theta: float = 0.85          # CPC elasticity to the bid
     epsilon: float = 3.0         # click elasticity to the paid CPC
+    gamma: float = -0.30         # conversion-rate elasticity to the bid (invented)
     base_logit: float = -2.2     # about a 10% conversion rate at the reference
     price_coef: float = -0.6     # price is the strongest driver
     rating_coef: float = 0.5
@@ -68,8 +73,8 @@ class World:
     history: pd.DataFrame       # observed daily data
     horizon: np.ndarray         # day counters of the evaluation window
 
-    PUBLIC_PRODUCT_COLS = ("product_id", "category", "price", "rating", "margin")
-    PUBLIC_KEYWORD_COLS = ("keyword_id", "product_id")
+    PUBLIC_PRODUCT_COLS = ("product_id", "portfolio", "campaign", "category", "price", "rating", "margin")
+    PUBLIC_KEYWORD_COLS = ("keyword_id", "keyword", "product_id")
 
     def public_products(self) -> pd.DataFrame:
         return self.products[list(self.PUBLIC_PRODUCT_COLS)].copy()
@@ -113,6 +118,7 @@ class World:
         value = (
             k["true_cvr"].to_numpy()[None, :]
             * self.season_cvr(days)
+            * r[None, :] ** cfg.gamma
             * self.mean_contribution()[None, :]
         )
         return (clicks * (value - cpc[None, :])).sum(axis=0)
@@ -143,9 +149,12 @@ def simulate(cfg: SimConfig | None = None) -> World:
         + rng.normal(0, cfg.product_noise_sd, n)
     )
     amp_demand = rng.uniform(0.0, 0.5, n)
+    names = product_names(category)
     products = pd.DataFrame(
         {
             "product_id": np.arange(n),
+            "portfolio": portfolio_names(category),
+            "campaign": [name.capitalize() for name in names],
             "category": category,
             "price": price.round(2),
             "rating": rating.round(2),
@@ -166,6 +175,7 @@ def simulate(cfg: SimConfig | None = None) -> World:
     keywords = pd.DataFrame(
         {
             "keyword_id": np.arange(K),
+            "keyword": keyword_names(pid, names),
             "product_id": pid,
             "true_cvr": expit(kw_logit),
             "c0": c0,
@@ -198,7 +208,7 @@ def simulate(cfg: SimConfig | None = None) -> World:
     clicks = rng.poisson(lam)
     cpc = keywords["c0"].to_numpy()[None, :] * r ** cfg.theta
     spend = clicks * cpc * np.exp(rng.normal(0, cfg.cpc_noise_sd, clicks.shape))
-    cvr_t = keywords["true_cvr"].to_numpy()[None, :] * world.season_cvr(days)
+    cvr_t = keywords["true_cvr"].to_numpy()[None, :] * world.season_cvr(days) * r ** cfg.gamma
     orders = rng.binomial(clicks, np.clip(cvr_t, 0, 1))
     units = orders + rng.poisson(EXTRA_UNIT_RATE * orders)
     unit_value = (products["price"] * products["margin"]).to_numpy()[pid]

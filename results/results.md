@@ -6,57 +6,65 @@ Profit is the exact expected net profit over a 28-day horizon, in euro per world
 
 | policy | mean_profit_eur | gap_closed_mean | gap_closed_p05 | gap_closed_p95 |
 |---|---|---|---|---|
-| keep current bid | 8246.0 | 0.0 | 0.0 | 0.0 |
-| raw conversion rate | 74368.0 | 0.978 | 0.963 | 0.987 |
-| Bayes, flat prior | 74357.0 | 0.978 | 0.964 | 0.987 |
-| Bayes, ridge prior (engine) | 74398.0 | 0.978 | 0.964 | 0.988 |
-| oracle, same cap | 75765.0 | 1.0 | 1.0 | 1.0 |
-| oracle, no cap | 424243.0 | 5.693 | 2.419 | 18.836 |
+| keep current bid | 6224.0 | 0.0 | 0.0 | 0.0 |
+| raw conversion rate | 33554.0 | 0.972 | 0.958 | 0.985 |
+| Bayes, flat prior | 33534.0 | 0.971 | 0.956 | 0.985 |
+| engine, gamma ignored | 26562.0 | 0.712 | 0.558 | 0.818 |
+| Bayes, ridge prior (engine) | 33582.0 | 0.973 | 0.96 | 0.985 |
+| oracle, same cap | 34289.0 | 1.0 | 1.0 | 1.0 |
+| oracle, no cap | 51353.0 | 1.554 | 1.213 | 2.31 |
 
-Engine minus raw rule, per world (EUR): mean 30, 5th-95th percentile -124 to 127; engine better in 70% of worlds.  
-Engine minus flat-prior Bayes: mean 41, -150 to 181; better in 70% of worlds.
+Engine minus raw rule, per world (EUR): mean 28, 5th-95th percentile -15 to 102; engine better in 65% of worlds.  
+Engine minus flat-prior Bayes: mean 48, -9 to 127; better in 85% of worlds.  
+Engine minus the engine that ignores gamma: mean 7020, 3247 to 9948; better in 100% of worlds.
 
 ## abundant data, step cap 10x
 
 | policy | mean_profit_eur | gap_closed_mean | gap_closed_p05 | gap_closed_p95 |
 |---|---|---|---|---|
-| keep current bid | 8246.0 | 0.0 | 0.0 | 0.0 |
-| raw conversion rate | 243716.0 | 0.951 | 0.926 | 0.975 |
-| Bayes, flat prior | 243322.0 | 0.949 | 0.924 | 0.973 |
-| Bayes, ridge prior (engine) | 244053.0 | 0.953 | 0.926 | 0.975 |
-| oracle, same cap | 253544.0 | 1.0 | 1.0 | 1.0 |
-| oracle, no cap | 424243.0 | 1.519 | 1.063 | 2.476 |
+| keep current bid | 6224.0 | 0.0 | 0.0 | 0.0 |
+| raw conversion rate | 48860.0 | 0.952 | 0.916 | 0.978 |
+| Bayes, flat prior | 48796.0 | 0.951 | 0.911 | 0.977 |
+| engine, gamma ignored | -41681.0 | -1.203 | -2.184 | -0.483 |
+| Bayes, ridge prior (engine) | 48997.0 | 0.956 | 0.925 | 0.978 |
+| oracle, same cap | 50774.0 | 1.0 | 1.0 | 1.0 |
+| oracle, no cap | 51353.0 | 1.012 | 1.0 | 1.033 |
 
-Engine minus raw rule, per world (EUR): mean 337, 5th-95th percentile -897 to 1576; engine better in 75% of worlds.  
-Engine minus flat-prior Bayes: mean 731, -808 to 2350; better in 80% of worlds.
+Engine minus raw rule, per world (EUR): mean 137, 5th-95th percentile -14 to 320; engine better in 90% of worlds.  
+Engine minus flat-prior Bayes: mean 201, 13 to 481; better in 95% of worlds.  
+Engine minus the engine that ignores gamma: mean 90678, 47761 to 150800; better in 100% of worlds.
 
 ## sparse data, step cap 3x
 
 | policy | mean_profit_eur | gap_closed_mean | gap_closed_p05 | gap_closed_p95 |
 |---|---|---|---|---|
-| keep current bid | 1319.0 | 0.0 | 0.0 | 0.0 |
-| raw conversion rate | 11333.0 | 0.922 | 0.884 | 0.953 |
-| Bayes, flat prior | 11136.0 | 0.903 | 0.847 | 0.935 |
-| Bayes, ridge prior (engine) | 11505.0 | 0.939 | 0.915 | 0.964 |
-| oracle, same cap | 12122.0 | 1.0 | 1.0 | 1.0 |
-| oracle, no cap | 67879.0 | 5.693 | 2.419 | 18.836 |
+| keep current bid | 996.0 | 0.0 | 0.0 | 0.0 |
+| raw conversion rate | 5075.0 | 0.903 | 0.856 | 0.937 |
+| Bayes, flat prior | 4969.0 | 0.878 | 0.823 | 0.918 |
+| engine, gamma ignored | 4155.0 | 0.684 | 0.525 | 0.809 |
+| Bayes, ridge prior (engine) | 5173.0 | 0.925 | 0.899 | 0.959 |
+| oracle, same cap | 5486.0 | 1.0 | 1.0 | 1.0 |
+| oracle, no cap | 8217.0 | 1.554 | 1.213 | 2.31 |
 
-Engine minus raw rule, per world (EUR): mean 172, 5th-95th percentile 59 to 356; engine better in 95% of worlds.  
-Engine minus flat-prior Bayes: mean 369, 191 to 570; better in 95% of worlds.
+Engine minus raw rule, per world (EUR): mean 98, 5th-95th percentile 8 to 178; engine better in 95% of worlds.  
+Engine minus flat-prior Bayes: mean 204, 102 to 337; better in 100% of worlds.  
+Engine minus the engine that ignores gamma: mean 1018, 571 to 1553; better in 100% of worlds.
 
 ## sparse data, step cap 10x
 
 | policy | mean_profit_eur | gap_closed_mean | gap_closed_p05 | gap_closed_p95 |
 |---|---|---|---|---|
-| keep current bid | 1319.0 | 0.0 | 0.0 | 0.0 |
-| raw conversion rate | 34995.0 | 0.821 | 0.731 | 0.924 |
-| Bayes, flat prior | 34020.0 | 0.79 | 0.677 | 0.914 |
-| Bayes, ridge prior (engine) | 36551.0 | 0.871 | 0.799 | 0.956 |
-| oracle, same cap | 40567.0 | 1.0 | 1.0 | 1.0 |
-| oracle, no cap | 67879.0 | 1.519 | 1.063 | 2.476 |
+| keep current bid | 996.0 | 0.0 | 0.0 | 0.0 |
+| raw conversion rate | 7072.0 | 0.832 | 0.744 | 0.898 |
+| Bayes, flat prior | 6845.0 | 0.797 | 0.685 | 0.881 |
+| engine, gamma ignored | -5400.0 | -1.004 | -2.263 | -0.115 |
+| Bayes, ridge prior (engine) | 7454.0 | 0.894 | 0.826 | 0.941 |
+| oracle, same cap | 8124.0 | 1.0 | 1.0 | 1.0 |
+| oracle, no cap | 8217.0 | 1.012 | 1.0 | 1.033 |
 
-Engine minus raw rule, per world (EUR): mean 1556, 5th-95th percentile 119 to 3394; engine better in 100% of worlds.  
-Engine minus flat-prior Bayes: mean 2531, 416 to 4396; better in 95% of worlds.
+Engine minus raw rule, per world (EUR): mean 382, 5th-95th percentile 132 to 673; engine better in 100% of worlds.  
+Engine minus flat-prior Bayes: mean 609, 234 to 1062; better in 100% of worlds.  
+Engine minus the engine that ignores gamma: mean 12853, 5862 to 30042; better in 100% of worlds.
 
 ## Parameter recovery and prior (abundant data)
 
@@ -64,8 +72,9 @@ Engine minus flat-prior Bayes: mean 2531, 416 to 4396; better in 95% of worlds.
 |---|---|---|---|
 | theta (CPC to bid) | 0.851 | 0.002 | 0.85 |
 | epsilon (clicks to CPC) | 2.998 | 0.014 | 3.0 |
-| prior out-of-sample R2 (held-out products) | 0.588 | 0.085 | nan |
-| prior strength n0 | 60.995 | 6.571 | nan |
+| gamma (conversion rate to bid) | -0.301 | 0.01 | -0.3 |
+| prior out-of-sample R2 (held-out products) | 0.588 | 0.086 | nan |
+| prior strength n0 | 60.051 | 6.274 | nan |
 
 Share of keywords left unchanged as undecidable: 0.2%.
 
@@ -77,16 +86,16 @@ Abundant data:
 
 | clicks in history | engine | flat_prior |
 |---|---|---|
-| <=50 | 0.93 | 0.877 |
-| 51-200 | 0.898 | 0.9 |
-| 201-1000 | 0.899 | 0.895 |
-| >1000 | 0.886 | 0.886 |
+| <=50 | 0.924 | 0.848 |
+| 51-200 | 0.894 | 0.88 |
+| 201-1000 | 0.882 | 0.88 |
+| >1000 | 0.863 | 0.859 |
 
 Sparse data:
 
 | clicks in history | engine | flat_prior |
 |---|---|---|
-| <=50 | 0.899 | 0.913 |
-| 51-200 | 0.902 | 0.9 |
-| 201-1000 | 0.904 | 0.899 |
-| >1000 | 0.872 | 0.856 |
+| <=50 | 0.899 | 0.901 |
+| 51-200 | 0.895 | 0.884 |
+| 201-1000 | 0.885 | 0.882 |
+| >1000 | 0.856 | 0.88 |

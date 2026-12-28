@@ -10,6 +10,8 @@ holds. It is not evidence about any real account, and it is not an A/B test.
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 import pandas as pd
 
@@ -22,7 +24,7 @@ from .estimation import (
 from .policy import oracle_bids, propose_bids
 from .world import SimConfig, simulate
 
-POLICIES = ["status_quo", "raw", "flat_prior", "engine", "oracle_same_cap", "oracle_free"]
+POLICIES = ["status_quo", "raw", "flat_prior", "engine_no_gamma", "engine", "oracle_same_cap", "oracle_free"]
 DEFAULT_MAX_RATIO = 3.0
 
 
@@ -34,7 +36,7 @@ def run_seed(cfg: SimConfig, max_ratio: float = DEFAULT_MAX_RATIO) -> tuple[pd.D
 
     resp = estimate_response(w.history)
     season = seasonal_index(w.history, keywords, n_products)
-    kc = keyword_counts(w.history, keywords, season)
+    kc = keyword_counts(w.history, keywords, season, resp.gamma)
     prior = fit_prior(products, kc, seed=cfg.seed)
 
     bids = {"status_quo": w.last_bids(),
@@ -49,6 +51,14 @@ def run_seed(cfg: SimConfig, max_ratio: float = DEFAULT_MAX_RATIO) -> tuple[pd.D
         )
         bids[mode] = props[mode].bids()
 
+    # ablation: the same engine, but it assumes the conversion rate ignores the bid
+    resp0 = replace(resp, gamma=0.0)
+    prior0 = fit_prior(products, keyword_counts(w.history, keywords, season), seed=cfg.seed)
+    bids["engine_no_gamma"] = propose_bids(
+        w.history, products, keywords, w.horizon, resp0, prior0,
+        min_bid=cfg.min_bid, max_bid=cfg.max_bid, max_ratio=max_ratio, seed=cfg.seed + 1,
+    ).bids()
+
     rows = []
     for name in POLICIES:
         profit = w.expected_profit(bids[name])
@@ -61,6 +71,7 @@ def run_seed(cfg: SimConfig, max_ratio: float = DEFAULT_MAX_RATIO) -> tuple[pd.D
         "seed": cfg.seed,
         "theta_hat": resp.theta, "theta_true": cfg.theta,
         "epsilon_hat": resp.epsilon, "epsilon_true": cfg.epsilon,
+        "gamma_hat": resp.gamma, "gamma_se": resp.gamma_se, "gamma_true": cfg.gamma,
         "prior_cv_r2": prior.cv_r2, "prior_n0": prior.n0,
         "share_no_proposal_engine": float((props["engine"].table["decision"] == "no_proposal").mean()),
     }

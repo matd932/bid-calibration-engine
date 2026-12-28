@@ -26,12 +26,17 @@ changes anything):
 5. **Value per click.** Expected CVR x expected contribution per order, where
    the contribution comes from the empirical CDF of that product's past orders.
    The 5th-95th percentile ratio of the value decides decidability.
-6. **Bid response.** `theta`, the elasticity of the paid CPC to the bid, and
-   `epsilon`, the elasticity of clicks to the paid CPC, are estimated from the
-   weekly bid variation in the history.
-7. **Bid.** Profit is proportional to `x^eps (V - x)` in the paid CPC `x`, so
-   the best CPC is `eps / (1 + eps) * V`; the bid that gives it follows from
-   `theta`. Steps are capped. If the value is too uncertain to decide, the
+6. **Bid response.** Three elasticities, estimated from the weekly bid variation
+   in the history: `theta` (paid CPC to bid), `epsilon` (clicks to paid CPC) and
+   `gamma` (conversion rate to bid). A negative `gamma` means that the extra
+   clicks bought by a higher bid convert less often. It is estimated from orders
+   given clicks within each keyword, and comes with its standard error.
+7. **Bid.** With `r` = new bid / current bid, `V` = value per click and `C` =
+   paid CPC today, profit is proportional to
+   `V r^(theta eps + gamma) - C r^(theta eps + theta)`. The best step is
+   `r* = [(theta eps + gamma) / (theta eps + theta) * V / C]^(1 / (theta - gamma))`.
+   With `gamma = 0` this is the textbook rule, pay `eps / (1 + eps) * V` per
+   click. Steps are capped. If the value is too uncertain to decide, the
    keyword is left unchanged ("undecidable, no proposal").
 
 ## Quick start
@@ -39,9 +44,11 @@ changes anything):
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt -e .
-pytest                                                # 10 tests
+pytest                                                # 13 tests
 python scripts/make_dataset.py --seed 0 --out data    # the synthetic dataset
-python scripts/run_all.py --seeds 20 --out results    # about 2 minutes
+python scripts/run_all.py --seeds 20 --out results    # about 3 minutes
+python scripts/train_model.py                         # fit once, save model.bin (pickle)
+python scripts/predict.py                             # load model.bin, propose bids
 ```
 
 All randomness comes from seeded numpy generators. Two runs with the same
@@ -52,7 +59,7 @@ arguments give byte-identical files; in a fresh environment with the pinned
 
 | file | content |
 |---|---|
-| `products.csv`, `keywords.csv` | public attributes and the keyword to product map |
+| `products.csv`, `keywords.csv` | public attributes, the keyword to product map, and invented portfolio, campaign and keyword names (labels only, not used by the engine) |
 | `history.csv.gz` | 730 days x 544 keywords: bid, clicks, spend, orders, contribution |
 | `truth_*.csv` | ground truth, for evaluation only |
 | `config.json` | generator settings |
@@ -64,17 +71,21 @@ For each seed a new world is drawn. The method sees only the history; the next
 functions. "Gap closed" is (policy - keep current bids) / (oracle with the same
 step cap - keep current bids). Full tables are in `results/results.md`.
 
-* **Parameters are recovered:** theta 0.851 (true 0.85), epsilon 2.998 (true 3.0).
-* **Uncertainty is calibrated:** the 90% interval covers about 90% of the true
-  keyword conversion rates.
+* **Parameters are recovered:** theta 0.851 (true 0.85), epsilon 2.998 (true
+  3.0), gamma -0.301 (true -0.30).
+* **Ignoring gamma is costly here.** The same engine with `gamma` set to zero
+  bids too high: with a 3x step cap it closes 71% of the gap instead of 97%, and
+  with a 10x cap it does worse than leaving the bids alone. The size of this
+  effect depends on the invented value of `gamma`.
+* **Uncertainty is close to calibrated:** the 90% interval covers 86% to 92% of
+  the true keyword conversion rates, lowest for keywords with the most clicks.
 * **The prior generalises:** out-of-sample R2 about 0.59 on held-out products.
 * **With plenty of data the Bayesian layer adds little.** Engine, raw rate and
-  flat-prior Bayes close about 95% of the gap, and the difference between engine
-  and raw is within noise.
+  flat-prior Bayes all close 95% to 97% of the gap.
 * **With sparse data it matters.** In the sparse scenario with a 10x step cap
-  the engine closes 87% of the gap against 82% for the raw rate and 79% for
+  the engine closes 89% of the gap against 83% for the raw rate and 80% for
   flat-prior Bayes; it beats the raw rule in 100% of the 20 worlds (mean
-  +1,556 EUR per world, 5th-95th percentile 119 to 3,394). The flat prior does
+  +382 EUR per world, 5th-95th percentile 132 to 673). The flat prior does
   worse than the raw rate: the ML prior is what helps.
 
 ![gap closed](results/gap_closed.png)
@@ -84,6 +95,8 @@ step cap - keep current bids). Full tables are in `results/results.md`.
 * The generator follows the model's own structure, so recovery of its
   parameters is expected. This is a check of the implementation and of the
   logic, not evidence about a real account.
+* `gamma` is one constant for every keyword. In a real account it could differ by
+  keyword or by direction of the change, and it would need randomised bid changes.
 * No demand drift, no competitor reaction, no budget limits; bids are constant
   over the horizon.
 * The empirical-CDF step (item 5) is a simplified interpretation.
@@ -98,6 +111,6 @@ src/bidengine/world.py       synthetic world and ground truth
 src/bidengine/estimation.py  seasonality, ridge prior, Beta-Binomial, bid response
 src/bidengine/policy.py      bid proposals, benchmark policies, oracle
 src/bidengine/validation.py  Monte Carlo over worlds
-scripts/                     dataset and full validation
-tests/                       10 tests
+scripts/                     dataset, full validation, train_model.py and predict.py
+tests/                       13 tests
 ```

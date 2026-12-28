@@ -4,14 +4,18 @@ The proposer is read-only: it returns a table of proposals and never changes
 anything. It sees only what an analyst could observe (public columns and the
 observed history), never the ground truth.
 
-Decision rule. With paid CPC x = CPC(bid) and expected value per click V
-(conversion rate x contribution per order), expected profit is proportional
-to  x**eps * (V - x).  Its maximum is at
+Decision rule. Let r = new bid / current bid, C the paid CPC and V the expected
+value per click (conversion rate x contribution per order), both at the current
+bid. Clicks move as r**(theta*eps), the paid CPC as r**theta and the conversion
+rate as r**gamma, so expected profit is proportional to
 
-    x* = eps / (1 + eps) * V
+    V * r**(theta*eps + gamma)  -  C * r**(theta*eps + theta)
 
-and the bid that produces x* follows from the CPC response
-CPC(b) = CPC_now * (b / b_now) ** theta.
+and its maximum is at
+
+    r* = [ (theta*eps + gamma) / (theta*eps + theta) * V / C ] ** (1 / (theta - gamma))
+
+With gamma = 0 this is the textbook rule: pay x* = eps / (1 + eps) * V per click.
 """
 from __future__ import annotations
 
@@ -25,6 +29,7 @@ from .estimation import (
     Response,
     keyword_counts,
     posterior_params,
+    reference_bid,
     seasonal_index,
 )
 from .world import DAYS_PER_YEAR, World, month_of_day
@@ -39,6 +44,16 @@ def optimal_cpc(value_per_click: np.ndarray, epsilon: float) -> np.ndarray:
 
 def bid_for_cpc(target_cpc, cpc_now, bid_now, theta):
     return bid_now * (target_cpc / cpc_now) ** (1.0 / theta)
+
+
+def optimal_bid_ratio(value, cpc, response: Response) -> np.ndarray:
+    """New bid / current bid that maximises expected profit (see the module text)."""
+    t, g = response.theta, response.gamma
+    clicks = response.click_elasticity
+    if clicks + g <= 0 or t <= g:
+        raise ValueError("no interior optimum: needs theta*eps + gamma > 0 and theta > gamma")
+    lead = (clicks + g) / (clicks + t)
+    return (lead * np.asarray(value, float) / np.asarray(cpc, float)) ** (1.0 / (t - g))
 
 
 def cpc_at_current_bid(history: pd.DataFrame, bid_now: np.ndarray, theta: float) -> np.ndarray:
@@ -91,13 +106,15 @@ def propose_bids(
     rng = np.random.default_rng(seed)
     n_products = int(products["product_id"].max()) + 1
     season = seasonal_index(history, keywords, n_products)
-    kc = keyword_counts(history, keywords, season).sort_values("keyword_id").reset_index(drop=True)
+    kc = keyword_counts(history, keywords, season, response.gamma).sort_values("keyword_id").reset_index(drop=True)
     K = len(kc)
 
     bid_now = (
         history[history["day"] == history["day"].max()].sort_values("keyword_id")["bid"].to_numpy()
     )
     cpc_now = cpc_at_current_bid(history, bid_now, response.theta)
+    # conversion rates are estimated at the reference bid; move them to the current bid
+    to_current = (bid_now / reference_bid(history).sort_index().to_numpy()) ** response.gamma
 
     # contribution per order: empirical CDF of single-order rows, per product
     one = history.loc[history["orders"] == 1, ["keyword_id", "contribution"]].merge(
@@ -138,9 +155,8 @@ def propose_bids(
         q05, q95 = np.quantile(v, [0.05, 0.95], axis=1)
         ratio = q95 / np.maximum(q05, 1e-12)
 
-    value = cvr_mean * contrib_mean * s_future
-    target = optimal_cpc(value, response.epsilon)
-    raw_bid = bid_for_cpc(target, cpc_now, bid_now, response.theta)
+    value = cvr_mean * to_current * contrib_mean * s_future
+    raw_bid = bid_now * optimal_bid_ratio(value, cpc_now, response)
     proposed = np.clip(raw_bid, bid_now / max_ratio, bid_now * max_ratio)
     proposed = np.clip(proposed, min_bid, max_bid)
 
@@ -176,8 +192,8 @@ def oracle_bids(world: World, max_ratio: float | None = None) -> np.ndarray:
     s = world.season_cvr(world.horizon)
     A = (d * s).sum(axis=0) * k["true_cvr"].to_numpy() * world.mean_contribution()
     C = k["c0"].to_numpy() * d.sum(axis=0)
-    x = cfg.epsilon * A / ((1 + cfg.epsilon) * C)
-    bid = k["b0"].to_numpy() * x ** (1 / cfg.theta)
+    truth = Response(theta=cfg.theta, epsilon=cfg.epsilon, gamma=cfg.gamma)
+    bid = k["b0"].to_numpy() * optimal_bid_ratio(A, C, truth)
     if max_ratio is not None:
         now = world.last_bids()
         bid = np.clip(bid, now / max_ratio, now * max_ratio)

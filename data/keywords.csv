@@ -1,545 +1,545 @@
-keyword_id,product_id
-0,0
-1,0
-2,0
-3,0
-4,0
-5,0
-6,0
-7,0
-8,0
-9,0
-10,0
-11,1
-12,1
-13,1
-14,1
-15,1
-16,1
-17,1
-18,1
-19,1
-20,1
-21,2
-22,2
-23,2
-24,2
-25,2
-26,2
-27,2
-28,2
-29,3
-30,3
-31,3
-32,3
-33,3
-34,3
-35,3
-36,3
-37,3
-38,3
-39,3
-40,3
-41,4
-42,4
-43,4
-44,4
-45,4
-46,4
-47,4
-48,4
-49,4
-50,5
-51,5
-52,5
-53,5
-54,5
-55,5
-56,5
-57,5
-58,5
-59,5
-60,5
-61,6
-62,6
-63,6
-64,6
-65,6
-66,7
-67,7
-68,7
-69,7
-70,7
-71,7
-72,8
-73,8
-74,8
-75,8
-76,8
-77,8
-78,8
-79,8
-80,8
-81,9
-82,9
-83,9
-84,9
-85,9
-86,9
-87,9
-88,9
-89,9
-90,9
-91,10
-92,10
-93,10
-94,10
-95,10
-96,10
-97,10
-98,10
-99,10
-100,10
-101,10
-102,10
-103,11
-104,11
-105,11
-106,11
-107,11
-108,12
-109,12
-110,12
-111,12
-112,12
-113,12
-114,12
-115,12
-116,12
-117,12
-118,12
-119,13
-120,13
-121,13
-122,13
-123,13
-124,13
-125,13
-126,13
-127,14
-128,14
-129,14
-130,14
-131,14
-132,14
-133,14
-134,14
-135,14
-136,14
-137,14
-138,14
-139,15
-140,15
-141,15
-142,15
-143,15
-144,15
-145,15
-146,15
-147,16
-148,16
-149,16
-150,16
-151,16
-152,16
-153,16
-154,16
-155,16
-156,16
-157,16
-158,16
-159,17
-160,17
-161,17
-162,17
-163,17
-164,17
-165,18
-166,18
-167,18
-168,18
-169,18
-170,18
-171,18
-172,19
-173,19
-174,19
-175,19
-176,19
-177,19
-178,19
-179,19
-180,19
-181,19
-182,19
-183,19
-184,20
-185,20
-186,20
-187,20
-188,20
-189,20
-190,20
-191,20
-192,20
-193,20
-194,20
-195,20
-196,21
-197,21
-198,21
-199,21
-200,21
-201,22
-202,22
-203,22
-204,22
-205,22
-206,22
-207,23
-208,23
-209,23
-210,23
-211,23
-212,24
-213,24
-214,24
-215,24
-216,24
-217,24
-218,24
-219,24
-220,24
-221,24
-222,24
-223,24
-224,25
-225,25
-226,25
-227,25
-228,25
-229,25
-230,25
-231,26
-232,26
-233,26
-234,26
-235,26
-236,26
-237,26
-238,26
-239,26
-240,27
-241,27
-242,27
-243,27
-244,27
-245,27
-246,27
-247,27
-248,27
-249,27
-250,27
-251,27
-252,28
-253,28
-254,28
-255,28
-256,28
-257,28
-258,28
-259,28
-260,28
-261,28
-262,28
-263,29
-264,29
-265,29
-266,29
-267,29
-268,29
-269,29
-270,30
-271,30
-272,30
-273,30
-274,30
-275,30
-276,30
-277,31
-278,31
-279,31
-280,31
-281,31
-282,31
-283,31
-284,31
-285,31
-286,31
-287,31
-288,32
-289,32
-290,32
-291,32
-292,32
-293,32
-294,32
-295,32
-296,33
-297,33
-298,33
-299,33
-300,33
-301,33
-302,34
-303,34
-304,34
-305,34
-306,34
-307,34
-308,34
-309,34
-310,34
-311,34
-312,34
-313,34
-314,35
-315,35
-316,35
-317,35
-318,35
-319,35
-320,35
-321,35
-322,35
-323,36
-324,36
-325,36
-326,36
-327,36
-328,36
-329,36
-330,36
-331,36
-332,36
-333,36
-334,37
-335,37
-336,37
-337,37
-338,37
-339,37
-340,37
-341,37
-342,37
-343,37
-344,37
-345,37
-346,38
-347,38
-348,38
-349,38
-350,38
-351,38
-352,38
-353,38
-354,38
-355,39
-356,39
-357,39
-358,39
-359,39
-360,39
-361,39
-362,39
-363,39
-364,39
-365,40
-366,40
-367,40
-368,40
-369,40
-370,40
-371,40
-372,40
-373,40
-374,40
-375,40
-376,41
-377,41
-378,41
-379,41
-380,41
-381,41
-382,41
-383,41
-384,41
-385,41
-386,41
-387,41
-388,42
-389,42
-390,42
-391,42
-392,42
-393,42
-394,42
-395,42
-396,42
-397,43
-398,43
-399,43
-400,43
-401,43
-402,43
-403,43
-404,43
-405,43
-406,44
-407,44
-408,44
-409,44
-410,44
-411,44
-412,44
-413,44
-414,44
-415,44
-416,45
-417,45
-418,45
-419,45
-420,45
-421,45
-422,45
-423,45
-424,45
-425,45
-426,45
-427,45
-428,46
-429,46
-430,46
-431,46
-432,46
-433,46
-434,46
-435,46
-436,47
-437,47
-438,47
-439,47
-440,47
-441,47
-442,47
-443,47
-444,47
-445,47
-446,47
-447,48
-448,48
-449,48
-450,48
-451,48
-452,48
-453,48
-454,49
-455,49
-456,49
-457,49
-458,49
-459,49
-460,49
-461,49
-462,49
-463,49
-464,49
-465,50
-466,50
-467,50
-468,50
-469,50
-470,51
-471,51
-472,51
-473,51
-474,51
-475,51
-476,51
-477,51
-478,51
-479,51
-480,51
-481,51
-482,52
-483,52
-484,52
-485,52
-486,52
-487,52
-488,52
-489,53
-490,53
-491,53
-492,53
-493,53
-494,53
-495,53
-496,53
-497,53
-498,53
-499,54
-500,54
-501,54
-502,54
-503,54
-504,54
-505,55
-506,55
-507,55
-508,55
-509,55
-510,55
-511,55
-512,56
-513,56
-514,56
-515,56
-516,56
-517,57
-518,57
-519,57
-520,57
-521,57
-522,57
-523,57
-524,57
-525,57
-526,58
-527,58
-528,58
-529,58
-530,58
-531,58
-532,58
-533,58
-534,58
-535,58
-536,58
-537,58
-538,59
-539,59
-540,59
-541,59
-542,59
-543,59
+keyword_id,keyword,product_id
+0,yoga mat,0
+1,best yoga mat,0
+2,yoga mat large,0
+3,yoga mat small,0
+4,yoga mat cheap,0
+5,yoga mat black,0
+6,yoga mat set,0
+7,yoga mat for beginners,0
+8,yoga mat lightweight,0
+9,yoga mat gift,0
+10,yoga mat foldable,0
+11,jump rope,1
+12,best jump rope,1
+13,jump rope large,1
+14,jump rope small,1
+15,jump rope cheap,1
+16,jump rope black,1
+17,jump rope set,1
+18,jump rope for beginners,1
+19,jump rope lightweight,1
+20,jump rope gift,1
+21,watering can,2
+22,best watering can,2
+23,watering can large,2
+24,watering can small,2
+25,watering can cheap,2
+26,watering can black,2
+27,watering can set,2
+28,watering can for beginners,2
+29,dog bed,3
+30,best dog bed,3
+31,dog bed large,3
+32,dog bed small,3
+33,dog bed cheap,3
+34,dog bed black,3
+35,dog bed set,3
+36,dog bed for beginners,3
+37,dog bed lightweight,3
+38,dog bed gift,3
+39,dog bed foldable,3
+40,dog bed premium,3
+41,foam roller,4
+42,best foam roller,4
+43,foam roller large,4
+44,foam roller small,4
+45,foam roller cheap,4
+46,foam roller black,4
+47,foam roller set,4
+48,foam roller for beginners,4
+49,foam roller lightweight,4
+50,garden hose,5
+51,best garden hose,5
+52,garden hose large,5
+53,garden hose small,5
+54,garden hose cheap,5
+55,garden hose black,5
+56,garden hose set,5
+57,garden hose for beginners,5
+58,garden hose lightweight,5
+59,garden hose gift,5
+60,garden hose foldable,5
+61,plant pot,6
+62,best plant pot,6
+63,plant pot large,6
+64,plant pot small,6
+65,plant pot cheap,6
+66,pruning shears,7
+67,best pruning shears,7
+68,pruning shears large,7
+69,pruning shears small,7
+70,pruning shears cheap,7
+71,pruning shears black,7
+72,bird feeder,8
+73,best bird feeder,8
+74,bird feeder large,8
+75,bird feeder small,8
+76,bird feeder cheap,8
+77,bird feeder black,8
+78,bird feeder set,8
+79,bird feeder for beginners,8
+80,bird feeder lightweight,8
+81,resistance band,9
+82,best resistance band,9
+83,resistance band large,9
+84,resistance band small,9
+85,resistance band cheap,9
+86,resistance band black,9
+87,resistance band set,9
+88,resistance band for beginners,9
+89,resistance band lightweight,9
+90,resistance band gift,9
+91,garden gloves,10
+92,best garden gloves,10
+93,garden gloves large,10
+94,garden gloves small,10
+95,garden gloves cheap,10
+96,garden gloves black,10
+97,garden gloves set,10
+98,garden gloves for beginners,10
+99,garden gloves lightweight,10
+100,garden gloves gift,10
+101,garden gloves foldable,10
+102,garden gloves premium,10
+103,compost bin,11
+104,best compost bin,11
+105,compost bin large,11
+106,compost bin small,11
+107,compost bin cheap,11
+108,hand trowel,12
+109,best hand trowel,12
+110,hand trowel large,12
+111,hand trowel small,12
+112,hand trowel cheap,12
+113,hand trowel black,12
+114,hand trowel set,12
+115,hand trowel for beginners,12
+116,hand trowel lightweight,12
+117,hand trowel gift,12
+118,hand trowel foldable,12
+119,plant stand,13
+120,best plant stand,13
+121,plant stand large,13
+122,plant stand small,13
+123,plant stand cheap,13
+124,plant stand black,13
+125,plant stand set,13
+126,plant stand for beginners,13
+127,kettlebell,14
+128,best kettlebell,14
+129,kettlebell large,14
+130,kettlebell small,14
+131,kettlebell cheap,14
+132,kettlebell black,14
+133,kettlebell set,14
+134,kettlebell for beginners,14
+135,kettlebell lightweight,14
+136,kettlebell gift,14
+137,kettlebell foldable,14
+138,kettlebell premium,14
+139,lawn rake,15
+140,best lawn rake,15
+141,lawn rake large,15
+142,lawn rake small,15
+143,lawn rake cheap,15
+144,lawn rake black,15
+145,lawn rake set,15
+146,lawn rake for beginners,15
+147,water bottle,16
+148,best water bottle,16
+149,water bottle large,16
+150,water bottle small,16
+151,water bottle cheap,16
+152,water bottle black,16
+153,water bottle set,16
+154,water bottle for beginners,16
+155,water bottle lightweight,16
+156,water bottle gift,16
+157,water bottle foldable,16
+158,water bottle premium,16
+159,cat tree,17
+160,best cat tree,17
+161,cat tree large,17
+162,cat tree small,17
+163,cat tree cheap,17
+164,cat tree black,17
+165,gym bag,18
+166,best gym bag,18
+167,gym bag large,18
+168,gym bag small,18
+169,gym bag cheap,18
+170,gym bag black,18
+171,gym bag set,18
+172,dog leash,19
+173,best dog leash,19
+174,dog leash large,19
+175,dog leash small,19
+176,dog leash cheap,19
+177,dog leash black,19
+178,dog leash set,19
+179,dog leash for beginners,19
+180,dog leash lightweight,19
+181,dog leash gift,19
+182,dog leash foldable,19
+183,dog leash premium,19
+184,running belt,20
+185,best running belt,20
+186,running belt large,20
+187,running belt small,20
+188,running belt cheap,20
+189,running belt black,20
+190,running belt set,20
+191,running belt for beginners,20
+192,running belt lightweight,20
+193,running belt gift,20
+194,running belt foldable,20
+195,running belt premium,20
+196,pull up bar,21
+197,best pull up bar,21
+198,pull up bar large,21
+199,pull up bar small,21
+200,pull up bar cheap,21
+201,seed tray,22
+202,best seed tray,22
+203,seed tray large,22
+204,seed tray small,22
+205,seed tray cheap,22
+206,seed tray black,22
+207,cat litter box,23
+208,best cat litter box,23
+209,cat litter box large,23
+210,cat litter box small,23
+211,cat litter box cheap,23
+212,pet carrier,24
+213,best pet carrier,24
+214,pet carrier large,24
+215,pet carrier small,24
+216,pet carrier cheap,24
+217,pet carrier black,24
+218,pet carrier set,24
+219,pet carrier for beginners,24
+220,pet carrier lightweight,24
+221,pet carrier gift,24
+222,pet carrier foldable,24
+223,pet carrier premium,24
+224,garden kneeler,25
+225,best garden kneeler,25
+226,garden kneeler large,25
+227,garden kneeler small,25
+228,garden kneeler cheap,25
+229,garden kneeler black,25
+230,garden kneeler set,25
+231,dog bowl,26
+232,best dog bowl,26
+233,dog bowl large,26
+234,dog bowl small,26
+235,dog bowl cheap,26
+236,dog bowl black,26
+237,dog bowl set,26
+238,dog bowl for beginners,26
+239,dog bowl lightweight,26
+240,scratching post,27
+241,best scratching post,27
+242,scratching post large,27
+243,scratching post small,27
+244,scratching post cheap,27
+245,scratching post black,27
+246,scratching post set,27
+247,scratching post for beginners,27
+248,scratching post lightweight,27
+249,scratching post gift,27
+250,scratching post foldable,27
+251,scratching post premium,27
+252,dog harness,28
+253,best dog harness,28
+254,dog harness large,28
+255,dog harness small,28
+256,dog harness cheap,28
+257,dog harness black,28
+258,dog harness set,28
+259,dog harness for beginners,28
+260,dog harness lightweight,28
+261,dog harness gift,28
+262,dog harness foldable,28
+263,ankle weights,29
+264,best ankle weights,29
+265,ankle weights large,29
+266,ankle weights small,29
+267,ankle weights cheap,29
+268,ankle weights black,29
+269,ankle weights set,29
+270,tennis balls,30
+271,best tennis balls,30
+272,tennis balls large,30
+273,tennis balls small,30
+274,tennis balls cheap,30
+275,tennis balls black,30
+276,tennis balls set,30
+277,cat tunnel,31
+278,best cat tunnel,31
+279,cat tunnel large,31
+280,cat tunnel small,31
+281,cat tunnel cheap,31
+282,cat tunnel black,31
+283,cat tunnel set,31
+284,cat tunnel for beginners,31
+285,cat tunnel lightweight,31
+286,cat tunnel gift,31
+287,cat tunnel foldable,31
+288,swim goggles,32
+289,best swim goggles,32
+290,swim goggles large,32
+291,swim goggles small,32
+292,swim goggles cheap,32
+293,swim goggles black,32
+294,swim goggles set,32
+295,swim goggles for beginners,32
+296,cycling gloves,33
+297,best cycling gloves,33
+298,cycling gloves large,33
+299,cycling gloves small,33
+300,cycling gloves cheap,33
+301,cycling gloves black,33
+302,pet brush,34
+303,best pet brush,34
+304,pet brush large,34
+305,pet brush small,34
+306,pet brush cheap,34
+307,pet brush black,34
+308,pet brush set,34
+309,pet brush for beginners,34
+310,pet brush lightweight,34
+311,pet brush gift,34
+312,pet brush foldable,34
+313,pet brush premium,34
+314,dog raincoat,35
+315,best dog raincoat,35
+316,dog raincoat large,35
+317,dog raincoat small,35
+318,dog raincoat cheap,35
+319,dog raincoat black,35
+320,dog raincoat set,35
+321,dog raincoat for beginners,35
+322,dog raincoat lightweight,35
+323,hanging basket,36
+324,best hanging basket,36
+325,hanging basket large,36
+326,hanging basket small,36
+327,hanging basket cheap,36
+328,hanging basket black,36
+329,hanging basket set,36
+330,hanging basket for beginners,36
+331,hanging basket lightweight,36
+332,hanging basket gift,36
+333,hanging basket foldable,36
+334,cat fountain,37
+335,best cat fountain,37
+336,cat fountain large,37
+337,cat fountain small,37
+338,cat fountain cheap,37
+339,cat fountain black,37
+340,cat fountain set,37
+341,cat fountain for beginners,37
+342,cat fountain lightweight,37
+343,cat fountain gift,37
+344,cat fountain foldable,37
+345,cat fountain premium,37
+346,hose reel,38
+347,best hose reel,38
+348,hose reel large,38
+349,hose reel small,38
+350,hose reel cheap,38
+351,hose reel black,38
+352,hose reel set,38
+353,hose reel for beginners,38
+354,hose reel lightweight,38
+355,dog toy rope,39
+356,best dog toy rope,39
+357,dog toy rope large,39
+358,dog toy rope small,39
+359,dog toy rope cheap,39
+360,dog toy rope black,39
+361,dog toy rope set,39
+362,dog toy rope for beginners,39
+363,dog toy rope lightweight,39
+364,dog toy rope gift,39
+365,weed puller,40
+366,best weed puller,40
+367,weed puller large,40
+368,weed puller small,40
+369,weed puller cheap,40
+370,weed puller black,40
+371,weed puller set,40
+372,weed puller for beginners,40
+373,weed puller lightweight,40
+374,weed puller gift,40
+375,weed puller foldable,40
+376,balance board,41
+377,best balance board,41
+378,balance board large,41
+379,balance board small,41
+380,balance board cheap,41
+381,balance board black,41
+382,balance board set,41
+383,balance board for beginners,41
+384,balance board lightweight,41
+385,balance board gift,41
+386,balance board foldable,41
+387,balance board premium,41
+388,push up bars,42
+389,best push up bars,42
+390,push up bars large,42
+391,push up bars small,42
+392,push up bars cheap,42
+393,push up bars black,42
+394,push up bars set,42
+395,push up bars for beginners,42
+396,push up bars lightweight,42
+397,garden cart,43
+398,best garden cart,43
+399,garden cart large,43
+400,garden cart small,43
+401,garden cart cheap,43
+402,garden cart black,43
+403,garden cart set,43
+404,garden cart for beginners,43
+405,garden cart lightweight,43
+406,badminton set,44
+407,best badminton set,44
+408,badminton set large,44
+409,badminton set small,44
+410,badminton set cheap,44
+411,badminton set black,44
+412,badminton set set,44
+413,badminton set for beginners,44
+414,badminton set lightweight,44
+415,badminton set gift,44
+416,pet gate,45
+417,best pet gate,45
+418,pet gate large,45
+419,pet gate small,45
+420,pet gate cheap,45
+421,pet gate black,45
+422,pet gate set,45
+423,pet gate for beginners,45
+424,pet gate lightweight,45
+425,pet gate gift,45
+426,pet gate foldable,45
+427,pet gate premium,45
+428,plant support,46
+429,best plant support,46
+430,plant support large,46
+431,plant support small,46
+432,plant support cheap,46
+433,plant support black,46
+434,plant support set,46
+435,plant support for beginners,46
+436,climbing chalk,47
+437,best climbing chalk,47
+438,climbing chalk large,47
+439,climbing chalk small,47
+440,climbing chalk cheap,47
+441,climbing chalk black,47
+442,climbing chalk set,47
+443,climbing chalk for beginners,47
+444,climbing chalk lightweight,47
+445,climbing chalk gift,47
+446,climbing chalk foldable,47
+447,boxing gloves,48
+448,best boxing gloves,48
+449,boxing gloves large,48
+450,boxing gloves small,48
+451,boxing gloves cheap,48
+452,boxing gloves black,48
+453,boxing gloves set,48
+454,leaf blower bag,49
+455,best leaf blower bag,49
+456,leaf blower bag large,49
+457,leaf blower bag small,49
+458,leaf blower bag cheap,49
+459,leaf blower bag black,49
+460,leaf blower bag set,49
+461,leaf blower bag for beginners,49
+462,leaf blower bag lightweight,49
+463,leaf blower bag gift,49
+464,leaf blower bag foldable,49
+465,rabbit hutch,50
+466,best rabbit hutch,50
+467,rabbit hutch large,50
+468,rabbit hutch small,50
+469,rabbit hutch cheap,50
+470,hiking poles,51
+471,best hiking poles,51
+472,hiking poles large,51
+473,hiking poles small,51
+474,hiking poles cheap,51
+475,hiking poles black,51
+476,hiking poles set,51
+477,hiking poles for beginners,51
+478,hiking poles lightweight,51
+479,hiking poles gift,51
+480,hiking poles foldable,51
+481,hiking poles premium,51
+482,knee support,52
+483,best knee support,52
+484,knee support large,52
+485,knee support small,52
+486,knee support cheap,52
+487,knee support black,52
+488,knee support set,52
+489,cat hammock,53
+490,best cat hammock,53
+491,cat hammock large,53
+492,cat hammock small,53
+493,cat hammock cheap,53
+494,cat hammock black,53
+495,cat hammock set,53
+496,cat hammock for beginners,53
+497,cat hammock lightweight,53
+498,cat hammock gift,53
+499,yoga mat 2,54
+500,best yoga mat 2,54
+501,yoga mat 2 large,54
+502,yoga mat 2 small,54
+503,yoga mat 2 cheap,54
+504,yoga mat 2 black,54
+505,jump rope 2,55
+506,best jump rope 2,55
+507,jump rope 2 large,55
+508,jump rope 2 small,55
+509,jump rope 2 cheap,55
+510,jump rope 2 black,55
+511,jump rope 2 set,55
+512,raised bed,56
+513,best raised bed,56
+514,raised bed large,56
+515,raised bed small,56
+516,raised bed cheap,56
+517,rain gauge,57
+518,best rain gauge,57
+519,rain gauge large,57
+520,rain gauge small,57
+521,rain gauge cheap,57
+522,rain gauge black,57
+523,rain gauge set,57
+524,rain gauge for beginners,57
+525,rain gauge lightweight,57
+526,watering can 2,58
+527,best watering can 2,58
+528,watering can 2 large,58
+529,watering can 2 small,58
+530,watering can 2 cheap,58
+531,watering can 2 black,58
+532,watering can 2 set,58
+533,watering can 2 for beginners,58
+534,watering can 2 lightweight,58
+535,watering can 2 gift,58
+536,watering can 2 foldable,58
+537,watering can 2 premium,58
+538,dog ramp,59
+539,best dog ramp,59
+540,dog ramp large,59
+541,dog ramp small,59
+542,dog ramp cheap,59
+543,dog ramp black,59

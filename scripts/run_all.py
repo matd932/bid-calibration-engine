@@ -26,7 +26,8 @@ SCENARIOS = [
     ("sparse data, step cap 10x", {"clicks_median_per_day": 0.08}, 10.0),
 ]
 LABEL = {"status_quo": "keep current bid", "raw": "raw conversion rate",
-         "flat_prior": "Bayes, flat prior", "engine": "Bayes, ridge prior (engine)",
+         "flat_prior": "Bayes, flat prior", "engine_no_gamma": "engine, gamma ignored",
+         "engine": "Bayes, ridge prior (engine)",
          "oracle_same_cap": "oracle, same cap", "oracle_free": "oracle, no cap"}
 
 
@@ -64,6 +65,7 @@ def main() -> None:
         s.index.name = "policy"
         s = s.round({"mean_profit_eur": 0, "gap_closed_mean": 3, "gap_closed_p05": 3, "gap_closed_p95": 3})
         d_raw = paired_difference(profit, "engine", "raw")
+        d_gam = paired_difference(profit, "engine", "engine_no_gamma")
         d_flat = paired_difference(profit, "engine", "flat_prior")
         md += [f"## {name}\n", md_table(s), "",
                f"Engine minus raw rule, per world (EUR): mean {d_raw['mean']:.0f}, "
@@ -71,7 +73,10 @@ def main() -> None:
                f"engine better in {d_raw['share_seeds_a_better']:.0%} of worlds.  ",
                f"Engine minus flat-prior Bayes: mean {d_flat['mean']:.0f}, "
                f"{d_flat['p05']:.0f} to {d_flat['p95']:.0f}; better in "
-               f"{d_flat['share_seeds_a_better']:.0%} of worlds.\n"]
+               f"{d_flat['share_seeds_a_better']:.0%} of worlds.  ",
+               f"Engine minus the engine that ignores gamma: mean {d_gam['mean']:.0f}, "
+               f"{d_gam['p05']:.0f} to {d_gam['p95']:.0f}; better in "
+               f"{d_gam['share_seeds_a_better']:.0%} of worlds.\n"]
         if first_diag is None:
             first_diag, first_cal, first_cfg = diag, cal, cfg
         if name.startswith("sparse data, step cap 10x"):
@@ -87,10 +92,11 @@ def main() -> None:
     d = first_diag
     md += ["## Parameter recovery and prior (abundant data)\n",
            md_table(pd.DataFrame({
-               "estimate mean": [d.theta_hat.mean(), d.epsilon_hat.mean(), d.prior_cv_r2.mean(), d.prior_n0.mean()],
-               "estimate sd": [d.theta_hat.std(), d.epsilon_hat.std(), d.prior_cv_r2.std(), d.prior_n0.std()],
-               "true": [d.theta_true.iloc[0], d.epsilon_true.iloc[0], np.nan, np.nan],
+               "estimate mean": [d.theta_hat.mean(), d.epsilon_hat.mean(), d.gamma_hat.mean(), d.prior_cv_r2.mean(), d.prior_n0.mean()],
+               "estimate sd": [d.theta_hat.std(), d.epsilon_hat.std(), d.gamma_hat.std(), d.prior_cv_r2.std(), d.prior_n0.std()],
+               "true": [d.theta_true.iloc[0], d.epsilon_true.iloc[0], d.gamma_true.iloc[0], np.nan, np.nan],
            }, index=pd.Index(["theta (CPC to bid)", "epsilon (clicks to CPC)",
+                              "gamma (conversion rate to bid)",
                               "prior out-of-sample R2 (held-out products)", "prior strength n0"], name="quantity")).round(3)),
            "",
            f"Share of keywords left unchanged as undecidable: {d.share_no_proposal_engine.mean():.1%}.\n"]

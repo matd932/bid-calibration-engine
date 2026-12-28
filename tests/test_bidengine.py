@@ -5,13 +5,14 @@ import pandas as pd
 import pytest
 
 from bidengine.estimation import (
+    Response,
     estimate_response,
     fit_prior,
     keyword_counts,
     posterior_params,
     seasonal_index,
 )
-from bidengine.policy import bid_for_cpc, optimal_cpc, oracle_bids, propose_bids
+from bidengine.policy import bid_for_cpc, optimal_bid_ratio, optimal_cpc, oracle_bids, propose_bids
 from bidengine.world import SimConfig, simulate
 
 
@@ -71,7 +72,8 @@ def test_response_parameters_are_recovered(world):
 
 def test_prior_generalises_to_held_out_products(world):
     kw, pr = world.public_keywords(), world.public_products()
-    kc = keyword_counts(world.history, kw, seasonal_index(world.history, kw, len(pr)))
+    kc = keyword_counts(world.history, kw, seasonal_index(world.history, kw, len(pr)),
+                        estimate_response(world.history).gamma)
     prior = fit_prior(pr, kc)
     assert prior.cv_r2 > 0.2
     assert 2 <= prior.n0 <= 5000
@@ -83,7 +85,7 @@ def test_proposer_sees_no_ground_truth(world):
     assert not {"true_cvr", "c0", "b0", "k0", "true_logit"} & (set(pr.columns) | set(kw.columns))
     resp = estimate_response(world.history)
     season = seasonal_index(world.history, kw, len(pr))
-    prior = fit_prior(pr, keyword_counts(world.history, kw, season))
+    prior = fit_prior(pr, keyword_counts(world.history, kw, season, resp.gamma))
     props = propose_bids(world.history, pr, kw, world.horizon, resp, prior, mode="engine")
     t = props.table
     assert len(t) == len(kw)
@@ -106,6 +108,37 @@ def test_engine_beats_keeping_current_bids(world):
     pr, kw = world.public_products(), world.public_keywords()
     resp = estimate_response(world.history)
     season = seasonal_index(world.history, kw, len(pr))
-    prior = fit_prior(pr, keyword_counts(world.history, kw, season))
+    prior = fit_prior(pr, keyword_counts(world.history, kw, season, resp.gamma))
     props = propose_bids(world.history, pr, kw, world.horizon, resp, prior, mode="engine")
     assert world.expected_profit(props.bids()).sum() > world.expected_profit(world.last_bids()).sum()
+
+
+def test_gamma_is_recovered(world):
+    r = estimate_response(world.history)
+    assert abs(r.gamma - world.cfg.gamma) < 4 * r.gamma_se
+    flat = estimate_response(simulate(SimConfig(seed=1, n_products=30, gamma=0.0)).history)
+    assert abs(flat.gamma) < 4 * flat.gamma_se
+
+
+def test_optimal_ratio_maximises_profit_with_gamma():
+    resp = Response(theta=0.85, epsilon=3.0, gamma=-0.3)
+    v, c = 0.9, 0.6
+    r = np.linspace(0.05, 5, 200001)
+    k = resp.click_elasticity
+    best = r[np.argmax(v * r ** (k + resp.gamma) - c * r ** (k + resp.theta))]
+    assert abs(optimal_bid_ratio(v, c, resp) - best) < 1e-3
+
+
+def test_without_gamma_the_rule_is_the_textbook_one():
+    resp = Response(theta=0.85, epsilon=3.0)
+    v, c, b = 0.9, 0.6, 1.2
+    assert np.isclose(b * optimal_bid_ratio(v, c, resp), bid_for_cpc(optimal_cpc(v, 3.0), c, b, 0.85))
+
+
+def test_names_are_unique_and_complete():
+    w = simulate(SimConfig(seed=0))
+    pr, kw = w.public_products(), w.public_keywords()
+    assert pr["campaign"].is_unique
+    assert kw["keyword"].is_unique
+    assert not pr[["portfolio", "campaign"]].isna().any().any()
+    assert pr.groupby("category")["portfolio"].nunique().eq(1).all()
