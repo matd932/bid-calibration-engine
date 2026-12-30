@@ -54,3 +54,6 @@ if __name__ == "__main__":
 
     table = predict(history, products, keywords)
     print_summary(table, products, keywords)
+    table["computed_at"] = pd.Timestamp.now().isoformat(timespec="seconds")
+    table["data_until_day"] = history["day"].max()
+    table.to_csv("results/bids.csv", index=False)
